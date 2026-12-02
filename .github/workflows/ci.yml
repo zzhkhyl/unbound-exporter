@@ -87,8 +87,11 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           # Release tags are plain versions (v0.6.1) maintained by this
-          # repository. No moving major/minor or latest tags are published, so
-          # a floating tag can never point at a forked build.
+          # repository. metadata-action adds "latest" to semver tags by
+          # default, so it must be disabled explicitly; no moving tags are
+          # published, so a floating tag can never point at a forked build.
+          flavor: |
+            latest=false
           tags: |
             type=sha,format=short,prefix=sha-
             type=semver,pattern=v{{version}}

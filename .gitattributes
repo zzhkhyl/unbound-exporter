@@ -1,0 +1,6 @@
+# Keep the repository LF-only so Dockerfiles and YAML stay valid regardless of
+# the contributor's platform (this project is also developed on Windows).
+* text=auto eol=lf
+
+# Shell scripts must not be checked out with CRLF.
+*.sh text eol=lf

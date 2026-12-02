@@ -1,0 +1,76 @@
+# Example: unbound_exporter as a sidecar of Unbound.
+#
+# The exporter must run in the same Pod as Unbound because the control channel
+# is bound to 127.0.0.1:8953 (control-use-cert: no). It therefore talks to
+# Unbound over the Pod's shared network namespace.
+#
+# What to copy into your own Deployment:
+#   - spec.template.metadata.annotations (Prometheus pod discovery)
+#   - the "unbound-exporter" container
+# The "unbound" container below only shows the required co-location; keep your
+# existing Unbound container definition untouched.
+#
+# DO NOT add a readinessProbe or livenessProbe to this container. See README
+# ("探针禁令") for the reasoning: /_healthz returns 503 until the first
+# successful /metrics scrape, and Pod readiness gates the DNS Service.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unbound
+  labels:
+    app: unbound
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: unbound
+  template:
+    metadata:
+      labels:
+        app: unbound
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9167"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: unbound
+          image: docker.io/klutchell/unbound:v1.26.2
+          # ... your existing Unbound configuration stays here ...
+          ports:
+            - name: dns-tcp
+              containerPort: 53
+              protocol: TCP
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+
+        - name: unbound-exporter
+          image: ghcr.io/zzhkhyl/unbound-exporter:v0.6.0-rev.1
+          args:
+            - "-unbound.host=tcp://127.0.0.1:8953"
+            - "-unbound.ca="
+            - "-unbound.cert="
+            - "-unbound.key="
+          ports:
+            - name: metrics
+              containerPort: 9167
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

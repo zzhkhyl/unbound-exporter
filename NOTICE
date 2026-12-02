@@ -23,6 +23,11 @@ Modifications relative to the upstream baseline
 3. Removed the upstream test/release/integration workflows; this fork
    publishes container images instead of .deb packages.
 4. Added deploy/example-sidecar.yaml, UPSTREAM_VERSION and this NOTICE file.
+5. Fixed the metric regex for queries_cookie_invalid_total, which upstream
+   matched against the non-existent key num.queries_invalid_client and
+   therefore never exported; added a regression test.
+6. Bumped the integration test baseline from Unbound release-1.24.1 to
+   release-1.26.2.
 5. README rewritten to document this fork's image tags, deployment notes and
    upstream sync procedure.
 

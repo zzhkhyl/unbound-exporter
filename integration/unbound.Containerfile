@@ -1,6 +1,6 @@
 FROM debian:forky
 
-ARG UNBOUND_TAG=release-1.24.1
+ARG UNBOUND_TAG=release-1.26.2
 
 RUN groupadd --system unbound \
   && useradd --system --no-create-home --gid unbound --shell /usr/sbin/nologin unbound

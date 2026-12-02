@@ -102,7 +102,7 @@ var (
 			"Total number of queries with a invalid cookie.",
 			prometheus.CounterValue,
 			[]string{"thread"},
-			"^thread(\\d+)\\.num\\.queries_invalid_client$",
+			"^thread(\\d+)\\.num\\.queries_cookie_invalid$",
 		},
 		{
 			"queries_cookie_valid_total",

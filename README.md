@@ -21,7 +21,11 @@
 3. **移除上游 workflow**：上游的 `test.yaml`、`release.yaml`、`integration.yaml` 已删除，
    本仓库不出 `.deb` 包、不创建 GitHub Release。
 4. **新增**：`deploy/example-sidecar.yaml`、`NOTICE`、`UPSTREAM_VERSION`、`.dockerignore`。
-5. 其余代码与上游 `v0.6.0` 完全一致。
+5. **修正指标正则**：`queries_cookie_invalid_total` 上游写成 `^thread(\d+)\.num\.queries_invalid_client$`，
+   与实际统计键 `num.queries_cookie_invalid` 永远不匹配，该指标从未导出；已改正并补测试。
+6. **集成测试基线**：`integration/unbound.Containerfile` 的 `UNBOUND_TAG` 从 `release-1.24.1`
+   提到 `release-1.26.2`，与生产版本一致。
+7. 其余代码与上游 `v0.6.0` 完全一致。
 
 ## 镜像 tag 规则
 

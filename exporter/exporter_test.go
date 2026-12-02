@@ -3,6 +3,7 @@ package exporter
 import (
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -34,8 +35,21 @@ func TestCollect(t *testing.T) {
 	close(ch)
 	<-done
 
-	if len(metrics) != 109 {
-		t.Fatal("expected 109 metrics, got ", len(metrics))
+	// 112 = 109 upstream series + 3 per-thread queries_cookie_invalid series,
+	// which upstream failed to match because of a typo in the metric regex.
+	if len(metrics) != 112 {
+		t.Fatal("expected 112 metrics, got ", len(metrics))
+	}
+
+	found := false
+	for _, m := range metrics {
+		if strings.Contains(m.Desc().String(), "unbound_queries_cookie_invalid_total") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("unbound_queries_cookie_invalid_total was not exported")
 	}
 }
 

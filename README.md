@@ -27,17 +27,17 @@
 
 | Tag 形式 | 含义 |
 |---|---|
-| `v0.6.0-rev.1` | 发布版本。`v<上游版本>-rev.<序号>`，生产环境只用这种完整 tag 或 digest |
-| `v0.6.0-rev.2` | 同一上游基线的第二次发布（构建/Dockerfile 修正等） |
-| `v0.6.1-rev.1` | 上游升到 `v0.6.1` 后的第一次发布 |
+| `v0.6.1` | 发布版本。本仓库自行递增的版本号，生产环境只用完整 tag 或 digest |
 | `edge` | `main` 分支最新构建，**不要用于生产** |
 | `sha-<短 sha>` | 单个提交构建，用于定位问题 |
-| `latest` / `0.6` | 仅在上游正式版本（tag 不含 `-`）时产生，fork 版本不会覆盖它们 |
 
 规则：
 
+- 版本号与上游基线解耦：`v0.6.1` 表示「上游 `v0.6.0` 基线 + 本仓库构建改动」，
+  不表示上游发布过 `v0.6.1`；同步上游后按需递增（`v0.6.2`、`v0.7.0` …）。
 - 一个发布 tag 对应一次镜像构建；tag 一旦推送不得移动。
-- 生产部署禁止使用 `latest`、`edge`、`sha-*`。
+- **不产生** `latest`、`0.6` 这类浮动 tag，避免被误用于生产。
+- 生产部署禁止使用 `edge`、`sha-*`。
 - 镜像只推 GHCR，不推 Docker Hub。
 
 ## 运行方式
@@ -131,7 +131,7 @@ docker compose -f docker-compose-tcp.yml down
 多架构清单核对：
 
 ```bash
-docker buildx imagetools inspect ghcr.io/zzhkhyl/unbound-exporter:v0.6.0-rev.1
+docker buildx imagetools inspect ghcr.io/zzhkhyl/unbound-exporter:v0.6.1
 # 期望看到 linux/amd64 与 linux/arm64
 ```
 
@@ -139,8 +139,8 @@ docker buildx imagetools inspect ghcr.io/zzhkhyl/unbound-exporter:v0.6.0-rev.1
 
 ```bash
 git checkout main && git pull
-git tag -a v0.6.0-rev.1 -m "unbound_exporter v0.6.0 + fork build"
-git push origin v0.6.0-rev.1
+git tag -a v0.6.1 -m "unbound_exporter based on upstream v0.6.0"
+git push origin v0.6.1
 ```
 
 CI 跑完 `test` 后构建并推送 `linux/amd64,linux/arm64` 镜像，同时生成 provenance 与 SBOM。
@@ -169,7 +169,7 @@ git push origin main
 
 - 更新 `UPSTREAM_VERSION` 与 README 的「与上游的差异」；
 - 重跑 `go vet ./...`、`go test ./...`；
-- 打新的 `v<上游版本>-rev.1` tag 并确认镜像构建通过。
+- 递增本仓库版本号并打新 tag（如 `v0.6.2`），确认镜像构建通过。
 
 ## 许可
 

@@ -50,7 +50,7 @@ spec:
               drop: ["ALL"]
 
         - name: unbound-exporter
-          image: ghcr.io/zzhkhyl/unbound-exporter:v0.6.0-rev.1
+          image: ghcr.io/zzhkhyl/unbound-exporter:v0.6.1
           args:
             - "-unbound.host=tcp://127.0.0.1:8953"
             - "-unbound.ca="

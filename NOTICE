@@ -1,0 +1,30 @@
+unbound-exporter
+================
+
+This repository is derived from letsencrypt/unbound_exporter
+(https://github.com/letsencrypt/unbound_exporter), baseline tag v0.6.0
+(commit 022dea3791bef30830ce09da13759497822dff1f), which is licensed under
+the Apache License, Version 2.0. See LICENSE for the full license text.
+
+Upstream copyright: Copyright 2017 Kumina, https://kumina.nl/
+Modifications in this repository: Copyright 2026 the maintainers of
+zzhkhyl/unbound-exporter.
+
+Modifications relative to the upstream baseline
+-----------------------------------------------
+1. Dockerfile rewritten: multi-stage build using golang:1.25-alpine as the
+   build stage and alpine:3.24 as the runtime image. The binary is built for
+   the target architecture with GOARCH=$TARGETARCH (upstream used
+   GOARCH=$TARGETPLATFORM, which produced incorrectly labelled binaries for
+   multi-arch builds) and runs as UID/GID 65532 (nonroot).
+2. Added .github/workflows/ci.yml: runs vet/test/build, an end-to-end test
+   against a real Unbound instance over plaintext TCP, and publishes
+   multi-arch images to GHCR.
+3. Removed the upstream test/release/integration workflows; this fork
+   publishes container images instead of .deb packages.
+4. Added deploy/example-sidecar.yaml, UPSTREAM_VERSION and this NOTICE file.
+5. README rewritten to document this fork's image tags, deployment notes and
+   upstream sync procedure.
+
+Files not listed above are unmodified from the upstream baseline unless a
+commit message states otherwise.
